@@ -1,5 +1,6 @@
 GameSearch – Analisis Perbandingan Linear Search dan Binary Search
 
+
 1. Deskripsi Proyek
 
 GameSearch merupakan aplikasi berbasis web yang dibuat untuk membandingkan kinerja algoritma Linear Search dan Binary Search dalam mencari data video game berdasarkan nama game.
@@ -8,10 +9,14 @@ Aplikasi ini menggunakan dataset Video Game Sales (`vgsales.csv`) yang berisi in
 
 Proyek ini dibuat sebagai bagian dari Tugas Besar mata kuliah Analisis Kompleksitas Algoritma (AKA).
 
+
+
 2. Identitas Kelompok
 
 Fikri Al Idris (103022500073)
 Ghani Dhianova (103022530034)
+
+
 
 3. Studi Kasus
 
@@ -23,6 +28,8 @@ Untuk menyelesaikan permasalahan tersebut, digunakan dua algoritma pencarian, ya
 
 1. Linear Search (Iteratif): Melakukan pencarian dengan memeriksa data satu per satu dari awal hingga data ditemukan atau seluruh data selesai diperiksa.
 2. Binary Search (Rekursif): Melakukan pencarian dengan membagi area pencarian menjadi dua bagian secara berulang. Algoritma ini membutuhkan data yang sudah terurut berdasarkan nama game.
+
+
 
 4. Dataset
 
@@ -38,6 +45,8 @@ Beberapa atribut yang digunakan dalam aplikasi:
 | Global_Sales | Total penjualan global |
 
 Dataset diproses berdasarkan atribut `Name` sebagai kunci pencarian. Data dengan nama game yang sama diseleksi agar pencarian tidak menghasilkan data dengan nama yang ambigu.
+
+
 
 5. Algoritma yang Digunakan
 
@@ -67,6 +76,8 @@ Merge Sort digunakan untuk mengurutkan data berdasarkan nama game sebelum Binary
 
 Kompleksitas waktu Merge Sort adalah O(n log n).
 
+
+
 6. Fitur Aplikasi
 
 GameSearch memiliki beberapa fitur utama:
@@ -93,6 +104,8 @@ GameSearch memiliki beberapa fitur utama:
    Aplikasi menampilkan grafik waktu pencarian berdasarkan ukuran dataset dan skenario pengujian.
 
 
+
+
 7. Metode Pengujian
 
 Pengujian dilakukan dengan menggunakan enam ukuran dataset:
@@ -113,6 +126,8 @@ Setiap ukuran dataset diuji menggunakan tiga skenario:
 Kedua algoritma diuji pada seluruh ukuran dataset dan skenario tersebut. Dengan demikian, terdapat 36 hasil pengujian dari kombinasi 6 ukuran dataset, 3 skenario, dan 2 algoritma.
 
 Waktu pengurutan menggunakan Merge Sort juga diperhitungkan secara terpisah untuk Binary Search.
+
+
 
 8. Hasil dan Analisis Benchmark
 
@@ -135,6 +150,8 @@ Sementara itu, Binary Search memiliki jumlah perbandingan yang lebih sedikit kar
 
 Namun, Binary Search membutuhkan proses pengurutan data terlebih dahulu menggunakan Merge Sort. Oleh karena itu, waktu pengurutan perlu diperhitungkan ketika membandingkan total waktu kedua algoritma.
 
+
+
 9. Perbandingan Kompleksitas Algoritma
 
 | Algoritma | Best Case | Average Case | Worst Case |
@@ -142,6 +159,8 @@ Namun, Binary Search membutuhkan proses pengurutan data terlebih dahulu mengguna
 | Linear Search | O(1) | O(n) | O(n) |
 | Binary Search | O(1) | O(log n) | O(log n) |
 | Merge Sort | O(n log n) | O(n log n) | O(n log n) |
+
+
 
 10. Penerapan Strategy Pattern
 
@@ -151,6 +170,8 @@ Setiap algoritma memiliki strategi masing-masing dengan operasi persiapan data d
 
 Penerapan ini membuat kode lebih terstruktur dan memudahkan penambahan algoritma pencarian lain pada pengembangan berikutnya.
 
+
+
 11. Teknologi yang Digunakan
 
 - HTML – Membuat struktur halaman aplikasi.
@@ -159,6 +180,8 @@ Penerapan ini membuat kode lebih terstruktur dan memudahkan penambahan algoritma
 - Chart.js – Menampilkan grafik hasil benchmark.
 - Merge Sort – Mengurutkan data sebelum Binary Search.
 - Strategy Pattern – Mengatur pemilihan strategi algoritma pencarian.
+
+
 
 12. Cara Menjalankan Aplikasi
 
@@ -174,16 +197,27 @@ Berikut langkah-langkah untuk menjalankan GameSearch:
 
 Struktur folder proyek:
 
-```text
-TUBES AKA/
+Fikri_Ghani_SE-49-04_GameSearch/
 │
-├── index.html
-├── style.css
-├── app.js
-├── vgsales.csv
+├── README.md
 ├── ADR.md
-└── README.md
-```
+│
+├── src/
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   └── vgsales.csv
+│
+└── screenshots/
+    ├── Tampilan utama.png
+    ├── Linear search.png
+    ├── Binary search.png
+    ├── Benchmark.png
+    ├── Grafik Average Case.png
+    ├── Grafik Best Case.png
+    └── Grafik Worst Case.png
+
+
 
 13. Kesimpulan
 
@@ -195,9 +229,19 @@ Binary Search memiliki jumlah perbandingan yang lebih sedikit dan lebih efisien 
 
 Dengan demikian, pemilihan algoritma perlu mempertimbangkan kondisi data, ukuran dataset, dan frekuensi pencarian. Untuk pencarian berulang pada data yang sudah terurut, Binary Search menjadi pilihan yang lebih efisien.
 
+
+
 14. Dokumentasi
 
-Dokumentasi berupa tangkapan layar aplikasi, tabel hasil benchmark, dan grafik perbandingan dapat ditambahkan pada bagian ini.
+![Tampilan Utama](<Tampilan utama.png>)
+![Linear search](<Linear search.png>)
+![Grafik Worst Case](<Grafik Worst Case.png>)
+![Grafik Best Case](<Grafik Best Case.png>)
+![Grafik Average Case](<Grafik Average Case.png>)
+![Binary search](<Binary search.png>)
+![Benchmark](Benchmark.png)
+
+
 
 15. Mini Architecture Decision Record (ADR)
 
