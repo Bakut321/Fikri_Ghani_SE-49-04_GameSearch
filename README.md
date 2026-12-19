@@ -233,13 +233,7 @@ Dengan demikian, pemilihan algoritma perlu mempertimbangkan kondisi data, ukuran
 
 14. Dokumentasi
 
-![Tampilan Utama](<Tampilan utama.png>)
-![Linear search](<Linear search.png>)
-![Grafik Worst Case](<Grafik Worst Case.png>)
-![Grafik Best Case](<Grafik Best Case.png>)
-![Grafik Average Case](<Grafik Average Case.png>)
-![Binary search](<Binary search.png>)
-![Benchmark](Benchmark.png)
+Dibagian Folder screenshot
 
 
 
