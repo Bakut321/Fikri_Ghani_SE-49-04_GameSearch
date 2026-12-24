@@ -9,13 +9,12 @@
 
     <link rel="stylesheet" href="style.css">
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 </head>
 
 <body>
 <div class="container">
 
-    <!-- HEADER -->
     <header class="main-header">
         <div class="brand">
             <div class="brand-icon">GS</div>
@@ -37,7 +36,6 @@
         </div>
     </header>
 
-    <!-- HERO -->
     <section class="hero-section">
         <div class="hero-content">
             <span class="eyebrow">ALGORITHM ANALYTICS PROJECT</span>
@@ -71,7 +69,6 @@
         </div>
     </section>
 
-    <!-- SEARCH -->
     <section class="panel" id="search">
         <div class="section-heading">
             <div>
@@ -92,6 +89,9 @@
                     <option value="500">500 Data</option>
                     <option value="700">700 Data</option>
                     <option value="1000">1000 Data</option>
+                    <option value="5000">5000 Data</option>
+                    <option value="10000">10000 Data</option>
+                    <option value="11493">11493 Data (semua nama unik)</option>
                 </select>
             </div>
 
@@ -117,7 +117,6 @@
             </button>
         </div>
 
-        <!-- SEARCH RESULT -->
         <div id="resultArea" style="display:none;">
             <div class="result-heading">
                 <h3>Hasil Pencarian</h3>
@@ -144,7 +143,7 @@
                 <div class="result-card">
                     <span>Sorting Time</span>
                     <strong id="sortTimeText">-</strong>
-                    <small>ms</small>
+                    <small>ms · <span id="sortNoteText"></span></small>
                 </div>
 
                 <div class="result-card">
@@ -158,14 +157,13 @@
         </div>
     </section>
 
-    <!-- BENCHMARK -->
     <section class="panel" id="benchmark">
         <div class="section-heading">
             <div>
                 <span class="eyebrow">PERFORMANCE TEST</span>
                 <h2>Pengujian Performa Algoritma</h2>
                 <p>
-                    Bandingkan performa algoritma berdasarkan enam
+                    Bandingkan performa algoritma berdasarkan sembilan
                     ukuran dataset dan tiga skenario pencarian.
                 </p>
             </div>
@@ -175,7 +173,7 @@
         <div class="benchmark-intro">
             <div>
                 <span class="benchmark-label">BENCHMARK CONFIGURATION</span>
-                <p>6 ukuran dataset · 3 skenario · 2 algoritma</p>
+                <p>9 ukuran dataset · 3 skenario · 2 algoritma · 54 hasil</p>
             </div>
 
             <button
@@ -199,12 +197,13 @@
                         <th>Sorting (ms)</th>
                         <th>Searching (ms)</th>
                         <th>Total (ms)</th>
+                        <th>Titik impas (Average Case, query)</th>
                     </tr>
                 </thead>
 
                 <tbody id="benchmarkBody">
                     <tr>
-                        <td colspan="7">
+                        <td colspan="8">
                             Belum ada hasil pengujian.
                             Jalankan benchmark untuk melihat hasilnya.
                         </td>
@@ -214,7 +213,6 @@
         </div>
     </section>
 
-    <!-- CHART -->
     <section class="panel" id="chartSection">
         <div class="section-heading">
             <div>
@@ -238,6 +236,17 @@
                 </select>
             </div>
 
+            <div class="form-group chart-filter">
+                <label for="scaleChoice">Skala Sumbu Y</label>
+                <select
+                    id="scaleChoice"
+                    onchange="perbaruiGrafik()"
+                >
+                    <option value="linear">Linear</option>
+                    <option value="log">Logaritmik</option>
+                </select>
+            </div>
+
             <div class="chart-legend-info">
                 <span class="legend-linear"></span> Linear Search
                 <span class="legend-binary"></span> Binary Search
@@ -248,13 +257,12 @@
             <canvas id="grafikPerbandingan"></canvas>
         </div>
 
-        <p class="note">
-            Grafik menampilkan waktu pencarian. Waktu pengurutan
+        <p class="note" id="chartNote">
+            Grafik menampilkan median waktu satu pencarian. Waktu pengurutan
             Binary Search dicatat secara terpisah pada tabel benchmark.
         </p>
     </section>
 
-    <!-- COMPLEXITY -->
     <section class="panel" id="analysis">
         <div class="section-heading">
             <div>
@@ -304,7 +312,6 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
     <footer>
         <div class="footer-brand">GameSearch</div>
         <p>Tugas Besar Analisis Kompleksitas Algoritma</p>

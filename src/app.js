@@ -1,31 +1,16 @@
-
-/*
-==================================================
- GAMESEARCH
- Linear Search vs Binary Search
- Strategy Pattern
-==================================================
-*/
-
-
-// ==========================================
-// 1. VARIABEL GLOBAL
-// ==========================================
-
 let rawData = [];
+let uniqueData = [];
 let myChart = null;
-
-const DATA_SIZES = [100, 200, 300, 500, 700, 1000];
-
-const REPETITIONS = 100;
-const AVERAGE_REPETITIONS = 20;
-
 let benchmarkResults = [];
 
+const DATA_SIZES = [100, 200, 300, 500, 700, 1000, 5000, 10000, 11493];
 
-// ==========================================
-// 2. MEMBACA DATASET SAAT HALAMAN DIBUKA
-// ==========================================
+const MIN_BATCH_MS = 20;
+const MEASURE_ROUNDS = 5;
+const WORST_TARGET_LIMIT = 100;
+const AVERAGE_TARGET_SAMPLE = 500;
+
+const preparedCache = new Map();
 
 window.onload = async function () {
 
@@ -47,10 +32,18 @@ window.onload = async function () {
             throw new Error('Dataset tidak memiliki data valid.');
         }
 
-        status.textContent =
-            'Dataset berhasil dimuat: ' + rawData.length + ' data';
+        uniqueData = buildUniqueData(rawData);
 
-        console.log('Jumlah data:', rawData.length);
+        const test = jalankanUjiKebenaran();
+
+        status.textContent =
+            'Dataset: ' + rawData.length + ' baris, ' +
+            uniqueData.length + ' nama unik · uji kebenaran: ' +
+            (test.passed ? 'lulus' : 'GAGAL');
+
+        console.log('Jumlah baris:', rawData.length,
+                    '| nama unik:', uniqueData.length);
+        console.log('Uji kebenaran:', test);
 
     } catch (error) {
 
@@ -60,15 +53,12 @@ window.onload = async function () {
 
         alert(
             'Gagal memuat vgsales.csv. Pastikan file berada ' +
-            'di folder proyek dan jalankan menggunakan Live Server.'
+            'di folder yang sama dengan index.html dan aplikasi ' +
+            'dijalankan lewat server lokal (Live Server atau ' +
+            'python -m http.server).'
         );
     }
 };
-
-
-// ==========================================
-// 3. MEMBACA FILE CSV
-// ==========================================
 
 function parseCSV(text) {
 
@@ -137,11 +127,15 @@ function parseCSV(text) {
     const nameIdx = headers.indexOf('Name');
     const genreIdx = headers.indexOf('Genre');
     const platformIdx = headers.indexOf('Platform');
+    const publisherIdx = headers.indexOf('Publisher');
     const salesIdx = headers.indexOf('Global_Sales');
 
     if (nameIdx === -1) {
         throw new Error('Kolom Name tidak ditemukan.');
     }
+
+    const valueAt = (cols, idx) =>
+        idx === -1 || cols[idx] === undefined ? '-' : cols[idx].trim();
 
     const data = [];
 
@@ -153,78 +147,76 @@ function parseCSV(text) {
             continue;
         }
 
+        const name = cols[nameIdx].trim();
+
         data.push({
 
-            Name: cols[nameIdx].trim(),
+            Name: name,
 
-            Genre: genreIdx === -1
-                ? '-'
-                : cols[genreIdx],
+            key: name.toLowerCase(),
 
-            Platform: platformIdx === -1
-                ? '-'
-                : cols[platformIdx],
+            Genre: valueAt(cols, genreIdx),
 
-            Global_Sales: salesIdx === -1
-                ? '-'
-                : cols[salesIdx]
+            Platform: valueAt(cols, platformIdx),
 
+            Publisher: valueAt(cols, publisherIdx),
+
+            Global_Sales: valueAt(cols, salesIdx)
         });
     }
 
     return data;
 }
 
+function buildUniqueData(data) {
 
-// ==========================================
-// 4. MENGAMBIL SAMPEL DATA
-// ==========================================
-
-function getSample(data, size) {
-
-    // Menghilangkan nama game yang duplikat
-    const uniqueData = [];
+    const result = [];
 
     const usedNames = new Set();
 
     data.forEach(item => {
 
-        const name = item.Name.toLowerCase();
+        if (!usedNames.has(item.key)) {
 
-        if (!usedNames.has(name)) {
-
-            usedNames.add(name);
-            uniqueData.push(item);
+            usedNames.add(item.key);
+            result.push(item);
         }
     });
 
-    if (size > uniqueData.length) {
+    return result;
+}
 
-        throw new Error(
-            'Jumlah nama game unik tidak mencukupi untuk ' +
-            size + ' data.'
-        );
-    }
+function getSample(size) {
 
-    // Pengambilan sampel secara sistematis
+    const actualSize = Math.min(size, uniqueData.length);
+
     const sample = [];
 
-    const interval = uniqueData.length / size;
+    const interval = uniqueData.length / actualSize;
 
-    for (let i = 0; i < size; i++) {
+    for (let i = 0; i < actualSize; i++) {
 
-        const index = Math.floor(i * interval);
-
-        sample.push(uniqueData[index]);
+        sample.push(uniqueData[Math.floor(i * interval)]);
     }
 
     return sample;
 }
 
+function getTargetSample(data, count) {
 
-// ==========================================
-// 5. LINEAR SEARCH - ITERATIF
-// ==========================================
+    const k = Math.min(count, data.length);
+
+    const interval = data.length / k;
+
+    const targets = [];
+
+    for (let i = 0; i < k; i++) {
+
+        targets.push(data[Math.floor(i * interval)].Name);
+    }
+
+    return targets;
+}
 
 function linearSearch(arr, target) {
 
@@ -236,9 +228,7 @@ function linearSearch(arr, target) {
 
         comparisons++;
 
-        if (
-            arr[i].Name.toLowerCase() === searchTarget
-        ) {
+        if (arr[i].key === searchTarget) {
 
             return {
                 found: true,
@@ -255,17 +245,23 @@ function linearSearch(arr, target) {
     };
 }
 
+function binarySearch(arr, target) {
 
-// ==========================================
-// 6. BINARY SEARCH - REKURSIF
-// ==========================================
+    return binarySearchRecursive(
+        arr,
+        target.toLowerCase(),
+        0,
+        arr.length - 1,
+        0
+    );
+}
 
 function binarySearchRecursive(
     arr,
-    target,
+    searchTarget,
     left,
     right,
-    comparisons = 0
+    comparisons
 ) {
 
     if (left > right) {
@@ -281,11 +277,9 @@ function binarySearchRecursive(
 
     comparisons++;
 
-    const midName = arr[mid].Name.toLowerCase();
+    const midKey = arr[mid].key;
 
-    const searchTarget = target.toLowerCase();
-
-    if (midName === searchTarget) {
+    if (midKey === searchTarget) {
 
         return {
             found: true,
@@ -294,11 +288,11 @@ function binarySearchRecursive(
         };
     }
 
-    if (searchTarget < midName) {
+    if (searchTarget < midKey) {
 
         return binarySearchRecursive(
             arr,
-            target,
+            searchTarget,
             left,
             mid - 1,
             comparisons
@@ -307,17 +301,12 @@ function binarySearchRecursive(
 
     return binarySearchRecursive(
         arr,
-        target,
+        searchTarget,
         mid + 1,
         right,
         comparisons
     );
 }
-
-
-// ==========================================
-// 7. MERGE SORT
-// ==========================================
 
 function mergeSort(arr) {
 
@@ -334,11 +323,6 @@ function mergeSort(arr) {
     return merge(left, right);
 }
 
-
-// ==========================================
-// 8. MERGE
-// ==========================================
-
 function merge(left, right) {
 
     const result = [];
@@ -348,10 +332,7 @@ function merge(left, right) {
 
     while (i < left.length && j < right.length) {
 
-        if (
-            left[i].Name.toLowerCase() <=
-            right[j].Name.toLowerCase()
-        ) {
+        if (left[i].key <= right[j].key) {
 
             result.push(left[i]);
             i++;
@@ -363,68 +344,72 @@ function merge(left, right) {
         }
     }
 
-    return result
-        .concat(left.slice(i))
-        .concat(right.slice(j));
+    while (i < left.length) {
+
+        result.push(left[i]);
+        i++;
+    }
+
+    while (j < right.length) {
+
+        result.push(right[j]);
+        j++;
+    }
+
+    return result;
 }
 
+class SearchStrategy {
 
-// ==========================================
-// 9. STRATEGY PATTERN
-// ==========================================
+    get requiresSorting() {
+        return false;
+    }
 
+    prepare(data) {
+        throw new Error('prepare() belum diimplementasikan');
+    }
 
-// Strategi pertama: Linear Search
+    search(preparedData, target) {
+        throw new Error('search() belum diimplementasikan');
+    }
+}
 
-class LinearSearchStrategy {
+class LinearSearchStrategy extends SearchStrategy {
 
     prepare(data) {
 
-        // Linear Search tidak membutuhkan pengurutan
         return data;
     }
 
-    search(data, target) {
+    search(preparedData, target) {
 
-        return linearSearch(data, target);
+        return linearSearch(preparedData, target);
     }
 }
 
+class BinarySearchStrategy extends SearchStrategy {
 
-// Strategi kedua: Binary Search
-
-class BinarySearchStrategy {
+    get requiresSorting() {
+        return true;
+    }
 
     prepare(data) {
 
-        // Binary Search membutuhkan data terurut
-        return mergeSort([...data]);
+        return mergeSort(data.slice());
     }
 
-    search(sortedData, target) {
+    search(preparedData, target) {
 
-        return binarySearchRecursive(
-            sortedData,
-            target,
-            0,
-            sortedData.length - 1
-        );
+        return binarySearch(preparedData, target);
     }
 }
-
-
-// ==========================================
-// 10. PEMILIHAN STRATEGI
-// ==========================================
 
 const searchStrategies = {
 
     linear: new LinearSearchStrategy(),
 
     binary: new BinarySearchStrategy()
-
 };
-
 
 function getStrategy(algorithm) {
 
@@ -440,255 +425,238 @@ function getStrategy(algorithm) {
     return strategy;
 }
 
+function median(values) {
 
-// ==========================================
-// 11. MENGUKUR WAKTU PERSIAPAN DATA
-// ==========================================
+    const a = values.slice();
+
+    for (let i = 1; i < a.length; i++) {
+
+        const v = a[i];
+
+        let j = i - 1;
+
+        while (j >= 0 && a[j] > v) {
+
+            a[j + 1] = a[j];
+            j--;
+        }
+
+        a[j + 1] = v;
+    }
+
+    return a[Math.floor(a.length / 2)];
+}
 
 function prepareWithTime(strategy, data) {
 
-    const startTime = performance.now();
+    if (!strategy.requiresSorting) {
 
-    const preparedData = strategy.prepare(data);
+        return { data: strategy.prepare(data), time: 0 };
+    }
 
-    const endTime = performance.now();
+    const runBatch = function (reps) {
+
+        for (let r = 0; r < reps; r++) {
+
+            strategy.prepare(data);
+        }
+    };
+
+    runBatch(3);
+
+    let reps = 1;
+
+    while (true) {
+
+        const startTime = performance.now();
+
+        runBatch(reps);
+
+        if (performance.now() - startTime >= MIN_BATCH_MS) {
+            break;
+        }
+
+        reps *= 2;
+    }
+
+    const samples = [];
+
+    for (let round = 0; round < MEASURE_ROUNDS; round++) {
+
+        const startTime = performance.now();
+
+        runBatch(reps);
+
+        samples.push((performance.now() - startTime) / reps);
+    }
 
     return {
 
-        data: preparedData,
+        data: strategy.prepare(data),
 
-        time: endTime - startTime
+        time: median(samples)
     };
 }
 
+function measureSearchTime(strategy, preparedData, targets) {
 
-// ==========================================
-// 12. MENGUKUR WAKTU PENCARIAN
-// ==========================================
+    const runBatch = function (reps) {
 
-function measureSearch(
-    searchFunction,
-    repetitions = REPETITIONS
-) {
+        for (let r = 0; r < reps; r++) {
 
-    let result;
+            for (let t = 0; t < targets.length; t++) {
 
-    // Warm-up
-    for (let i = 0; i < 10; i++) {
-
-        searchFunction();
-    }
-
-    const startTime = performance.now();
-
-    for (let i = 0; i < repetitions; i++) {
-
-        result = searchFunction();
-    }
-
-    const endTime = performance.now();
-
-    return {
-
-        result: result,
-
-        time: (endTime - startTime) / repetitions
+                strategy.search(preparedData, targets[t]);
+            }
+        }
     };
-}
 
+    runBatch(3);
 
-// ==========================================
-// 13. MENGUKUR RATA-RATA WAKTU PENCARIAN
-// ==========================================
+    let reps = 1;
 
-function measureAverageSearch(
-    strategy,
-    preparedData,
-    targets
-) {
+    while (true) {
 
-    // Warm-up
-    targets.forEach(target => {
+        const startTime = performance.now();
 
-        strategy.search(preparedData, target);
-    });
+        runBatch(reps);
 
-    const startTime = performance.now();
+        if (performance.now() - startTime >= MIN_BATCH_MS) {
+            break;
+        }
 
-    for (let r = 0; r < AVERAGE_REPETITIONS; r++) {
-
-        targets.forEach(target => {
-
-            strategy.search(preparedData, target);
-        });
+        reps *= 2;
     }
 
-    const endTime = performance.now();
+    const samples = [];
 
-    return (
-        (endTime - startTime) /
-        (AVERAGE_REPETITIONS * targets.length)
-    );
-}
+    for (let round = 0; round < MEASURE_ROUNDS; round++) {
 
+        const startTime = performance.now();
 
-// ==========================================
-// 14. MENGHITUNG RATA-RATA PERBANDINGAN
-// ==========================================
+        runBatch(reps);
 
-function getAverageComparisons(
-    data,
-    preparedData,
-    strategy
-) {
-
-    let totalComparisons = 0;
-
-    if (strategy instanceof LinearSearchStrategy) {
-
-        // Rata-rata Linear Search:
-        // (1 + 2 + ... + n) / n
-
-        return (data.length + 1) / 2;
-    }
-
-    // Rata-rata Binary Search berdasarkan seluruh target
-    data.forEach(item => {
-
-        const result = strategy.search(
-            preparedData,
-            item.Name
+        samples.push(
+            (performance.now() - startTime) /
+            (reps * targets.length)
         );
+    }
 
-        totalComparisons += result.steps;
-    });
-
-    return totalComparisons / data.length;
+    return median(samples);
 }
 
+function averageSteps(strategy, preparedData, targets) {
 
-// ==========================================
-// 15. MENENTUKAN BEST, AVERAGE, WORST CASE
-// ==========================================
+    let total = 0;
 
-function getScenarios(data, preparedData, strategy) {
+    for (let i = 0; i < targets.length; i++) {
+
+        total += strategy.search(preparedData, targets[i]).steps;
+    }
+
+    return total / targets.length;
+}
+
+function getScenarios(data, binaryPrepared, binaryStrategy) {
 
     const size = data.length;
 
-    // Best Case Linear: elemen pertama
-    const bestLinearTarget = data[0].Name;
+    let maxSteps = 0;
 
-    // Best Case Binary: elemen tengah pertama yang diperiksa
-    const bestBinaryTarget =
-        preparedData[Math.floor((size - 1) / 2)].Name;
+    const stepsList = [];
 
-    // Worst Case Linear: elemen terakhir
-    const worstLinearTarget = data[size - 1].Name;
+    for (let i = 0; i < binaryPrepared.length; i++) {
 
-    // Mencari target Binary dengan pemeriksaan terbanyak
-    let worstBinaryTarget = preparedData[0].Name;
+        const steps = binaryStrategy.search(
+            binaryPrepared,
+            binaryPrepared[i].Name
+        ).steps;
 
-    let maxComparisons = 0;
+        stepsList.push(steps);
 
-    preparedData.forEach(item => {
+        if (steps > maxSteps) {
 
-        const result = strategy.search(
-            preparedData,
-            item.Name
-        );
-
-        if (result.steps > maxComparisons) {
-
-            maxComparisons = result.steps;
-
-            worstBinaryTarget = item.Name;
+            maxSteps = steps;
         }
-    });
+    }
+
+    const worstCandidates = [];
+
+    for (let i = 0; i < binaryPrepared.length; i++) {
+
+        if (stepsList[i] === maxSteps) {
+
+            worstCandidates.push(binaryPrepared[i].Name);
+        }
+    }
+
+    const worstBinaryTargets = [];
+
+    const worstStep = worstCandidates.length /
+        Math.min(WORST_TARGET_LIMIT, worstCandidates.length);
+
+    for (
+        let i = 0;
+        i < Math.min(WORST_TARGET_LIMIT, worstCandidates.length);
+        i++
+    ) {
+
+        worstBinaryTargets.push(
+            worstCandidates[Math.floor(i * worstStep)]
+        );
+    }
 
     return [
 
         {
             name: 'Best Case',
 
-            linearTarget: bestLinearTarget,
+            linearTargets: [data[0].Name],
 
-            binaryTarget: bestBinaryTarget
+            binaryTargets: [
+                binaryPrepared[Math.floor((size - 1) / 2)].Name
+            ]
         },
 
         {
             name: 'Average Case',
 
-            linearTarget: null,
+            linearTargets: getTargetSample(data, AVERAGE_TARGET_SAMPLE),
 
-            binaryTarget: null
+            binaryTargets: getTargetSample(data, AVERAGE_TARGET_SAMPLE),
+
+            allNames: data.map(item => item.Name)
         },
 
         {
             name: 'Worst Case',
 
-            linearTarget: worstLinearTarget,
+            linearTargets: [data[size - 1].Name],
 
-            binaryTarget: worstBinaryTarget
+            binaryTargets: worstBinaryTargets
         }
-
     ];
 }
 
-
-// ==========================================
-// 16. BENCHMARK SATU ALGORITMA
-// ==========================================
-
 function benchmarkAlgorithm(
-    data,
-    preparedData,
-    target,
     strategy,
-    scenario,
+    preparedData,
+    targets,
+    allNames,
     sortingTime
 ) {
 
-    let comparisons;
+    const searchingTime = measureSearchTime(
+        strategy,
+        preparedData,
+        targets
+    );
 
-    // Average Case
-    if (scenario === 'Average Case') {
-
-        const targets = data.map(item => item.Name);
-
-        const averageTime = measureAverageSearch(
-            strategy,
-            preparedData,
-            targets
-        );
-
-        const averageComparisons = getAverageComparisons(
-            data,
-            preparedData,
-            strategy
-        );
-
-        return {
-
-            comparisons: averageComparisons,
-
-            sortingTime: sortingTime,
-
-            searchingTime: averageTime,
-
-            totalTime: sortingTime + averageTime
-        };
-    }
-
-    // Best Case dan Worst Case
-    const measurement = measureSearch(() => {
-
-        return strategy.search(
-            preparedData,
-            target
-        );
-    });
-
-    comparisons = measurement.result.steps;
+    const comparisons = averageSteps(
+        strategy,
+        preparedData,
+        allNames || targets
+    );
 
     return {
 
@@ -696,18 +664,29 @@ function benchmarkAlgorithm(
 
         sortingTime: sortingTime,
 
-        searchingTime: measurement.time,
+        searchingTime: searchingTime,
 
-        totalTime: sortingTime + measurement.time
+        totalTime: sortingTime + searchingTime
     };
 }
 
+function hitungTitikImpas(sortingTime, linearTime, binaryTime) {
 
-// ==========================================
-// 17. PENGUJIAN OTOMATIS
-// ==========================================
+    const selisih = linearTime - binaryTime;
 
-function jalankanPengujianOtomatis() {
+    if (selisih <= 0) {
+        return null;
+    }
+
+    return Math.ceil(sortingTime / selisih);
+}
+
+function tunggu() {
+
+    return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+async function jalankanPengujianOtomatis() {
 
     if (rawData.length === 0) {
 
@@ -718,126 +697,141 @@ function jalankanPengujianOtomatis() {
 
     const button = document.getElementById('benchmarkButton');
 
+    const statusEl = document.getElementById('benchmarkStatus');
+
     button.disabled = true;
 
     button.textContent = 'Sedang Menguji...';
 
-    document.getElementById('benchmarkStatus').textContent =
-        'Pengujian sedang berlangsung.';
+    try {
 
-    setTimeout(() => {
+        benchmarkResults = [];
 
-        try {
+        const linearStrategy = getStrategy('linear');
 
-            benchmarkResults = [];
+        const binaryStrategy = getStrategy('binary');
 
-            DATA_SIZES.forEach(size => {
+        for (let s = 0; s < DATA_SIZES.length; s++) {
 
-                // Mengambil sampel dataset
-                const data = getSample(rawData, size);
+            const size = DATA_SIZES[s];
 
-                // Mengambil kedua strategi
-                const linearStrategy = getStrategy('linear');
+            statusEl.textContent =
+                'Pengujian berlangsung: ukuran ' + size +
+                ' (' + (s + 1) + '/' + DATA_SIZES.length + ')...';
 
-                const binaryStrategy = getStrategy('binary');
+            await tunggu();
 
-                // Persiapan data Linear Search
-                const linearPrepared = prepareWithTime(
+            const data = getSample(size);
+
+            const actualSize = data.length;
+
+            const linearPrepared = prepareWithTime(linearStrategy, data);
+
+            const binaryPrepared = prepareWithTime(binaryStrategy, data);
+
+            const scenarios = getScenarios(
+                data,
+                binaryPrepared.data,
+                binaryStrategy
+            );
+
+            for (let c = 0; c < scenarios.length; c++) {
+
+                const scenario = scenarios[c];
+
+                const linearResult = benchmarkAlgorithm(
                     linearStrategy,
-                    data
+                    linearPrepared.data,
+                    scenario.linearTargets,
+                    scenario.allNames,
+                    linearPrepared.time
                 );
 
-                // Persiapan data Binary Search
-                const binaryPrepared = prepareWithTime(
+                const binaryResult = benchmarkAlgorithm(
                     binaryStrategy,
-                    data
-                );
-
-                // Menentukan skenario
-                const scenarios = getScenarios(
-                    data,
                     binaryPrepared.data,
-                    binaryStrategy
+                    scenario.binaryTargets,
+                    scenario.allNames,
+                    binaryPrepared.time
                 );
 
-                scenarios.forEach(scenario => {
+                if (scenario.name === 'Average Case') {
 
-                    // Benchmark Linear Search
-                    const linearResult = benchmarkAlgorithm(
-                        data,
-                        linearPrepared.data,
-                        scenario.linearTarget,
-                        linearStrategy,
-                        scenario.name,
-                        linearPrepared.time
+                    binaryResult.breakEven = hitungTitikImpas(
+                        binaryResult.sortingTime,
+                        linearResult.searchingTime,
+                        binaryResult.searchingTime
                     );
+                }
 
-                    // Benchmark Binary Search
-                    const binaryResult = benchmarkAlgorithm(
-                        data,
-                        binaryPrepared.data,
-                        scenario.binaryTarget,
-                        binaryStrategy,
-                        scenario.name,
-                        binaryPrepared.time
-                    );
+                benchmarkResults.push({
 
-                    // Menyimpan hasil Linear Search
-                    benchmarkResults.push({
+                    size: actualSize,
 
-                        size: size,
+                    scenario: scenario.name,
 
-                        scenario: scenario.name,
+                    algorithm: 'Linear Search',
 
-                        algorithm: 'Linear Search',
-
-                        ...linearResult
-                    });
-
-                    // Menyimpan hasil Binary Search
-                    benchmarkResults.push({
-
-                        size: size,
-
-                        scenario: scenario.name,
-
-                        algorithm: 'Binary Search',
-
-                        ...binaryResult
-                    });
-
+                    ...linearResult
                 });
-            });
 
-            tampilkanTabelBenchmark();
+                benchmarkResults.push({
 
-            perbaruiGrafik();
+                    size: actualSize,
 
-            document.getElementById('benchmarkStatus').textContent =
-                'Pengujian selesai: ' +
-                benchmarkResults.length +
-                ' hasil berhasil dibuat.';
+                    scenario: scenario.name,
 
-        } catch (error) {
+                    algorithm: 'Binary Search',
 
-            console.error(error);
+                    ...binaryResult
+                });
 
-            alert('Pengujian gagal: ' + error.message);
-
-        } finally {
-
-            button.disabled = false;
-
-            button.textContent = '▶ Jalankan Semua Pengujian';
+                await tunggu();
+            }
         }
 
-    }, 50);
+        tampilkanTabelBenchmark();
+
+        perbaruiGrafik();
+
+        statusEl.textContent =
+            'Pengujian selesai: ' + benchmarkResults.length +
+            ' hasil. Waktu = median ' + MEASURE_ROUNDS +
+            ' putaran, satu batch ≥ ' + MIN_BATCH_MS + ' ms.';
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert('Pengujian gagal: ' + error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = '▶ Jalankan Semua Pengujian';
+    }
 }
 
+function getPreparedCached(algorithm, size) {
 
-// ==========================================
-// 18. PENCARIAN MANUAL
-// ==========================================
+    const key = algorithm + ':' + size;
+
+    if (preparedCache.has(key)) {
+
+        return { ...preparedCache.get(key), fromCache: true };
+    }
+
+    const strategy = getStrategy(algorithm);
+
+    const data = getSample(size);
+
+    const preparation = prepareWithTime(strategy, data);
+
+    preparedCache.set(key, preparation);
+
+    return { ...preparation, fromCache: false };
+}
 
 function jalankanPencarian() {
 
@@ -865,43 +859,43 @@ function jalankanPencarian() {
         return;
     }
 
-    const data = getSample(rawData, size);
-
-    // Mengambil strategi berdasarkan pilihan pengguna
     const strategy = getStrategy(algorithm);
 
-    // Menyiapkan data sesuai strategi
-    const preparation = prepareWithTime(
+    const preparation = getPreparedCached(algorithm, size);
+
+    const result = strategy.search(preparation.data, target);
+
+    const searchTime = measureSearchTime(
         strategy,
-        data
+        preparation.data,
+        [target]
     );
 
-    // Mengukur pencarian
-    const measurement = measureSearch(() => {
-
-        return strategy.search(
-            preparation.data,
-            target
-        );
-    });
-
     tampilkanHasil(
-        measurement.result,
-        measurement.time,
+        result,
+        searchTime,
         preparation.time,
+        preparation.fromCache,
+        strategy.requiresSorting,
         target
     );
 }
 
+function formatMs(value) {
 
-// ==========================================
-// 19. MENAMPILKAN HASIL PENCARIAN
-// ==========================================
+    if (value === null || value === undefined) {
+        return '-';
+    }
+
+    return value.toFixed(6);
+}
 
 function tampilkanHasil(
     result,
     searchTime,
     sortingTime,
+    fromCache,
+    requiresSorting,
     target
 ) {
 
@@ -914,13 +908,23 @@ function tampilkanHasil(
         result.steps;
 
     document.getElementById('timeText').textContent =
-        searchTime.toFixed(6);
+        formatMs(searchTime);
+
+    const paidSortingTime = fromCache ? 0 : sortingTime;
 
     document.getElementById('sortTimeText').textContent =
-        sortingTime.toFixed(6);
+        formatMs(paidSortingTime);
+
+    document.getElementById('sortNoteText').textContent =
+        requiresSorting
+            ? (fromCache
+                ? 'dari cache, biaya awal ' + formatMs(sortingTime) +
+                  ' ms tidak dihitung lagi'
+                : 'biaya satu kali, baru dihitung')
+            : 'tanpa pengurutan';
 
     document.getElementById('totalTimeText').textContent =
-        (sortingTime + searchTime).toFixed(6);
+        formatMs(paidSortingTime + searchTime);
 
     const detail = document.getElementById('gameDetail');
 
@@ -938,8 +942,9 @@ function tampilkanHasil(
 
             ['Genre', result.data.Genre],
 
-            ['Global Sales', result.data.Global_Sales + ' juta']
+            ['Publisher', result.data.Publisher],
 
+            ['Global Sales', result.data.Global_Sales + ' juta']
         ];
 
         fields.forEach(([label, value]) => {
@@ -971,11 +976,6 @@ function tampilkanHasil(
     }
 }
 
-
-// ==========================================
-// 20. MENAMPILKAN TABEL BENCHMARK
-// ==========================================
-
 function tampilkanTabelBenchmark() {
 
     const tbody = document.getElementById('benchmarkBody');
@@ -985,6 +985,18 @@ function tampilkanTabelBenchmark() {
     benchmarkResults.forEach(item => {
 
         const tr = document.createElement('tr');
+
+        let breakEven = '-';
+
+        if (
+            item.algorithm === 'Binary Search' &&
+            item.scenario === 'Average Case'
+        ) {
+
+            breakEven = item.breakEven === null
+                ? 'Linear lebih cepat'
+                : item.breakEven;
+        }
 
         const values = [
 
@@ -1000,8 +1012,9 @@ function tampilkanTabelBenchmark() {
 
             item.searchingTime.toFixed(6),
 
-            item.totalTime.toFixed(6)
+            item.totalTime.toFixed(6),
 
+            breakEven
         ];
 
         values.forEach(value => {
@@ -1017,10 +1030,38 @@ function tampilkanTabelBenchmark() {
     });
 }
 
+function toChartValue(value) {
 
-// ==========================================
-// 21. MEMPERBARUI GRAFIK
-// ==========================================
+    return value > 0 ? value : null;
+}
+
+function toPoints(sizes, values) {
+
+    return sizes.map((n, i) => ({ x: n, y: toChartValue(values[i]) }));
+}
+
+function buatKurvaTeori(sizes, measured, growth) {
+
+    let anchor = -1;
+
+    for (let i = sizes.length - 1; i >= 0; i--) {
+
+        if (measured[i] > 0) {
+
+            anchor = i;
+            break;
+        }
+    }
+
+    if (anchor === -1) {
+
+        return sizes.map(() => null);
+    }
+
+    const k = measured[anchor] / growth(sizes[anchor]);
+
+    return sizes.map(n => k * growth(n));
+}
 
 function perbaruiGrafik() {
 
@@ -1031,6 +1072,9 @@ function perbaruiGrafik() {
 
     const selectedScenario =
         document.getElementById('scenarioChoice').value;
+
+    const useLog =
+        document.getElementById('scaleChoice').value === 'log';
 
     const filtered = benchmarkResults.filter(
         item => item.scenario === selectedScenario
@@ -1043,6 +1087,94 @@ function perbaruiGrafik() {
     const binaryData = filtered.filter(
         item => item.algorithm === 'Binary Search'
     );
+
+    const sizes = linearData.map(item => item.size);
+
+    const linearTimes = linearData.map(item => item.searchingTime);
+
+    const binaryTimes = binaryData.map(item => item.searchingTime);
+
+    const datasets = [
+
+        {
+            label: 'Linear Search (hasil ukur)',
+
+            data: toPoints(sizes, linearTimes),
+
+            borderColor: '#e74c3c',
+
+            backgroundColor: 'rgba(231,76,60,0.15)',
+
+            borderWidth: 3,
+
+            tension: 0,
+
+            spanGaps: false
+        },
+
+        {
+            label: 'Binary Search (hasil ukur)',
+
+            data: toPoints(sizes, binaryTimes),
+
+            borderColor: '#4388ff',
+
+            backgroundColor: 'rgba(67,136,255,0.15)',
+
+            borderWidth: 3,
+
+            tension: 0,
+
+            spanGaps: false
+        }
+    ];
+
+    if (selectedScenario !== 'Best Case') {
+
+        datasets.push({
+
+            label: 'Teori O(n), diskalakan',
+
+            data: toPoints(
+                sizes,
+                buatKurvaTeori(sizes, linearTimes, n => n)
+            ),
+
+            borderColor: '#e74c3c',
+
+            borderDash: [6, 6],
+
+            borderWidth: 1.5,
+
+            pointRadius: 0,
+
+            tension: 0,
+
+            fill: false
+        });
+
+        datasets.push({
+
+            label: 'Teori O(log n), diskalakan',
+
+            data: toPoints(
+                sizes,
+                buatKurvaTeori(sizes, binaryTimes, n => Math.log2(n))
+            ),
+
+            borderColor: '#4388ff',
+
+            borderDash: [6, 6],
+
+            borderWidth: 1.5,
+
+            pointRadius: 0,
+
+            tension: 0,
+
+            fill: false
+        });
+    }
 
     const ctx = document
         .getElementById('grafikPerbandingan')
@@ -1059,45 +1191,7 @@ function perbaruiGrafik() {
 
         data: {
 
-            labels: linearData.map(item => item.size),
-
-            datasets: [
-
-                {
-
-                    label: 'Linear Search',
-
-                    data: linearData.map(
-                        item => item.searchingTime
-                    ),
-
-                    borderColor: '#e74c3c',
-
-                    backgroundColor: 'rgba(231,76,60,0.15)',
-
-                    borderWidth: 3,
-
-                    tension: 0.2
-                },
-
-                {
-
-                    label: 'Binary Search',
-
-                    data: binaryData.map(
-                        item => item.searchingTime
-                    ),
-
-                    borderColor: '#2563eb',
-
-                    backgroundColor: 'rgba(37,99,235,0.15)',
-
-                    borderWidth: 3,
-
-                    tension: 0.2
-                }
-
-            ]
+            datasets: datasets
         },
 
         options: {
@@ -1114,7 +1208,8 @@ function perbaruiGrafik() {
 
                     text:
                         'Perbandingan Running Time - ' +
-                        selectedScenario
+                        selectedScenario +
+                        (useLog ? ' (skala log)' : '')
                 },
 
                 legend: {
@@ -1127,6 +1222,10 @@ function perbaruiGrafik() {
 
                 x: {
 
+                    type: 'linear',
+
+                    min: 0,
+
                     title: {
 
                         display: true,
@@ -1137,16 +1236,110 @@ function perbaruiGrafik() {
 
                 y: {
 
-                    beginAtZero: true,
+                    type: useLog ? 'logarithmic' : 'linear',
+
+                    beginAtZero: !useLog,
 
                     title: {
 
                         display: true,
 
-                        text: 'Waktu Pencarian (ms)'
+                        text: 'Waktu per Pencarian (ms)' +
+                              (useLog ? ', skala log' : '')
                     }
                 }
             }
         }
     });
+
+    const note = document.getElementById('chartNote');
+
+    if (note) {
+
+        const zeroCount =
+            linearTimes.concat(binaryTimes).filter(v => !(v > 0)).length;
+
+        note.textContent =
+            'Grafik menampilkan median waktu satu pencarian. ' +
+            'Garis putus-putus adalah bentuk pertumbuhan teori yang ' +
+            'diskalakan ke hasil ukur pada n terbesar (bukan waktu absolut). ' +
+            (selectedScenario === 'Best Case'
+                ? 'Best Case bersifat O(1), sehingga tidak ada kurva teori pertumbuhan. '
+                : '') +
+            (zeroCount > 0
+                ? zeroCount + ' titik bernilai 0 (di bawah resolusi timer) tidak digambar. '
+                : '') +
+            'Waktu pengurutan Binary Search dicatat terpisah pada tabel.';
+    }
+}
+
+function jalankanUjiKebenaran() {
+
+    const linear = getStrategy('linear');
+
+    const binary = getStrategy('binary');
+
+    const sizesToTest = [1, 2, 3, 100, 1000, uniqueData.length];
+
+    let checks = 0;
+
+    const failures = [];
+
+    sizesToTest.forEach(size => {
+
+        const data = getSample(size);
+
+        const linearPrepared = linear.prepare(data);
+
+        const binaryPrepared = binary.prepare(data);
+
+        for (let i = 1; i < binaryPrepared.length; i++) {
+
+            checks++;
+
+            if (binaryPrepared[i - 1].key > binaryPrepared[i].key) {
+
+                failures.push('Merge Sort tidak terurut pada n=' + size);
+
+                break;
+            }
+        }
+
+        data.forEach(item => {
+
+            const a = linear.search(linearPrepared, item.Name);
+
+            const b = binary.search(binaryPrepared, item.Name);
+
+            checks++;
+
+            if (!a.found || !b.found || a.data !== b.data) {
+
+                failures.push(
+                    'Hasil berbeda untuk "' + item.Name + '" (n=' + size + ')'
+                );
+            }
+        });
+
+        const missing = '### tidak ada ###';
+
+        checks++;
+
+        if (
+            linear.search(linearPrepared, missing).found ||
+            binary.search(binaryPrepared, missing).found
+        ) {
+
+            failures.push('Nama yang tidak ada terdeteksi ada (n=' + size + ')');
+        }
+    });
+
+    return {
+
+        passed: failures.length === 0,
+
+        checks: checks,
+
+        failures: failures.slice(0, 5)
+    };
 }
