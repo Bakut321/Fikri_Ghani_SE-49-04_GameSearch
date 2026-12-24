@@ -377,8 +377,8 @@ Dihitung dari Average Case (kedua algoritma memakai target yang sama):
 | 10.000 | 3,3375 | 8,800 | 0,327 | 394 |
 | 11.493 | 3,7750 | 9,625 | 0,342 | 407 |
 
-- Pada data besar (n ≥ 5.000), titik impas sekitar **330–410 pencarian**. Pada n = 11.493, sorting 3,775 ms tertutup setelah sekitar 407 pencarian.
-- Titik impas naik perlahan terhadap n (sekitar log n), karena biaya sorting tumbuh seperti n log n sedangkan penghematan per pencarian tumbuh seperti n.
+- Pada ukuran data 5.000, 10.000, dan 11.493, titik impas berkisar **327–407 pencarian**. Pada n = 11.493, sorting 3,775 ms tertutup setelah sekitar 407 pencarian.
+- Titik impas meningkat bertahap seiring bertambahnya ukuran data (242 pada n = 1.000 menjadi 407 pada n = 11.493, naik sekitar 1,7×). Hal ini berkaitan dengan biaya sorting yang ikut naik, tetapi diimbangi oleh penghematan waktu per pencarian yang juga membesar. Nilainya dipengaruhi konstanta implementasi dan hasil pengukuran, sehingga tidak disimpulkan sebagai rumus pasti.
 - Pada n kecil (≤ 700) nilainya bergeser antara sekitar 140 dan 225 karena selisih waktu keduanya hanya sepersepuluh mikrodetik sehingga rentan noise; nilai pada n besar lebih dapat dipercaya.
 - Contoh: untuk 1.000 pencarian pada n = 11.493, Linear Search membutuhkan sekitar 9,6 ms, sedangkan Binary Search (sorting + pencarian) sekitar 4,1 ms.
 
