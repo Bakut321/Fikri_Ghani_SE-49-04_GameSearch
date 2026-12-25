@@ -168,7 +168,7 @@ Saat halaman terbuka, status di bagian atas menampilkan jumlah data dan hasil uj
 
 ![Tampilan utama](screenshots/01_Tampilan_Utama.png)
 
-Halaman memuat header dengan status dataset, bagian pencarian, bagian benchmark, grafik, dan tabel kompleksitas teoretis. Status di header menampilkan 16.598 baris, 11.493 nama unik, dan hasil uji kebenaran.
+Cuplikan bagian atas halaman: header dengan status dataset, bagian pencarian, dan bagian benchmark (tabel masih kosong sebelum pengujian dijalankan). Di bawahnya terdapat bagian grafik dan tabel kompleksitas teoretis. Status di header menampilkan 16.598 baris, 11.493 nama unik, dan hasil uji kebenaran (lulus).
 
 **Pencarian dengan Linear Search**
 
@@ -180,37 +180,38 @@ Pencarian "Wii Sports" pada 1.000 data dengan Linear Search. Game berada di inde
 
 ![Binary Search](screenshots/03_Binary_Search.png)
 
-Pencarian yang sama dengan Binary Search. Game ditemukan dengan 6 perbandingan setelah data diurutkan menurut nama. Sorting time ditampilkan terpisah dari searching time, dan Total Time adalah jumlah keduanya pada pencarian pertama. Pada pencarian berikutnya untuk data yang sama, data terurut diambil dari cache sehingga sorting tidak dihitung lagi.
+Pencarian yang sama dengan Binary Search. Game ditemukan dengan 6 perbandingan setelah data diurutkan menurut nama (pada gambar, sorting time sekitar 0,205 ms dan searching time 0,000065 ms). Sorting time ditampilkan terpisah dari searching time, dan Total Time adalah jumlah keduanya pada pencarian pertama. Pada pencarian berikutnya untuk data yang sama, data terurut diambil dari cache sehingga sorting tidak dihitung lagi.
 
 **Pencarian tidak ditemukan**
 
 ![Tidak ditemukan](screenshots/04_Tidak_Ditemukan.png)
 
-Nama yang tidak ada di dataset menghasilkan status "Tidak ditemukan". Linear Search memeriksa seluruh data (n perbandingan), sedangkan Binary Search berhenti setelah sekitar log₂ n perbandingan.
+Nama yang tidak ada di dataset menghasilkan status "Tidak ditemukan". Pada gambar (n = 100), Linear Search memeriksa seluruh data sehingga memerlukan 100 perbandingan. Pada kasus yang sama, Binary Search berhenti setelah paling banyak sekitar log₂ n perbandingan (lihat bagian 9.1).
 
 **Tabel hasil benchmark**
 
 ![Benchmark](screenshots/05_Tabel_Benchmark.png)
 
-Tabel memuat 54 hasil (9 ukuran data × 3 skenario × 2 algoritma) dengan kolom jumlah perbandingan, waktu sorting, waktu searching, total, dan titik impas (hanya pada baris Binary Search skenario Average Case).
+Cuplikan 24 baris pertama (n = 100 sampai 500) dari tabel hasil benchmark. Seluruh tabel memuat 54 hasil (9 ukuran data × 3 skenario × 2 algoritma) dengan kolom jumlah perbandingan, waktu sorting, waktu searching, total, dan titik impas (hanya pada baris Binary Search skenario Average Case). Seluruh hasil disajikan pada bagian 7. Tabel ini dan ketiga grafik di bawahnya berasal dari satu kali pengujian yang sama.
 
 **Grafik Best Case**
 
 ![Grafik Best Case](screenshots/06_Grafik_Best_Case.png)
 
-Grafik waktu pencarian pada Best Case. Kedua algoritma hanya memerlukan 1 perbandingan di semua ukuran data, sehingga kompleksitasnya O(1) dan waktunya sangat kecil.
+Grafik waktu pencarian pada Best Case. Kedua algoritma hanya memerlukan 1 perbandingan di semua ukuran data, sehingga kompleksitasnya O(1) dan waktunya sangat kecil. Sumbu Y dalam milidetik (ms), sehingga 1,5E-5 ms setara 15 nanodetik.
 
 **Grafik Average Case**
 
 ![Grafik Average Case](screenshots/07_Grafik_Average_Case.png)
 
-Grafik waktu pencarian pada Average Case. Waktu Linear Search meningkat seiring bertambahnya ukuran data sesuai O(n), sedangkan Binary Search hanya naik sedikit sesuai O(log n). Garis putus-putus menunjukkan bentuk pertumbuhan menurut teori.
+Grafik waktu pencarian pada Average Case. Waktu Linear Search meningkat seiring bertambahnya ukuran data sesuai O(n), sedangkan Binary Search hanya naik sedikit sesuai O(log n). Garis putus-putus menunjukkan bentuk pertumbuhan menurut teori. Sumbu Y dalam milidetik (ms). Pada n = 11.493, Linear Search sekitar 0,0103 ms (10,3 µs) dan Binary Search sekitar 0,0004 ms (0,37 µs).
 
 **Grafik Worst Case**
 
 ![Grafik Worst Case](screenshots/08_Grafik_Worst_Case.png)
 
-Grafik waktu pencarian pada Worst Case. Linear Search memeriksa seluruh data sehingga waktunya paling besar, sedangkan Binary Search tetap rendah karena ruang pencarian dibagi dua pada setiap langkah.
+Grafik waktu pencarian pada Worst Case. Linear Search memeriksa seluruh data sehingga waktunya paling besar, sedangkan Binary Search tetap rendah karena ruang pencarian dibagi dua pada setiap langkah. Pada n = 11.493, Linear Search sekitar 0,0188 ms (18,8 µs) dan Binary Search sekitar 0,0002 ms (0,21 µs). Waktu Binary Search pada skenario ini kemungkinan lebih optimistis daripada kondisi nyata (lihat 9.3, poin 2).
+
 ---
 
 ## 6. Metode Pengujian
@@ -228,6 +229,10 @@ Grafik waktu pencarian pada Worst Case. Linear Search memeriksa seluruh data seh
 
 Operasi pencarian hanya memakan puluhan hingga ratusan nanodetik, jauh di bawah resolusi timer browser. Karena itu pencarian dijalankan dalam batch dan hasilnya dibagi jumlah pencarian.
 
+**Definisi perbandingan.** Satu perbandingan dihitung sebagai satu pemeriksaan elemen terhadap nama yang dicari (hasilnya sama, lebih kecil, atau lebih besar). Definisi ini berlaku sama untuk Linear Search dan Binary Search, sehingga pada Worst Case Binary Search bernilai ⌊log₂ n⌋ + 1.
+
+**Sumber data hasil.** Tabel pada bagian 7 dan grafik pada bagian 5 dan 7 berasal dari satu kali pengujian (tombol "Jalankan Semua Pengujian") pada komputer di atas. Pengujian dijalankan beberapa kali dan angka waktunya berbeda antar-jalankan (lihat 9.3, poin 5), sedangkan jumlah perbandingan selalu sama.
+
 ### Definisi skenario dan alasannya
 
 | Skenario | Linear Search | Binary Search | Alasan |
@@ -242,75 +247,75 @@ Jumlah perbandingan rata-rata pada Average Case dihitung dari **seluruh** nama p
 
 ## 7. Hasil Pengujian dan Grafik Running Time
 
-Waktu pada tabel adalah median waktu **satu** pencarian, dalam mikrodetik (µs; 1 ms = 1.000 µs). Jumlah perbandingan identik pada setiap pengulangan pengujian, sedangkan waktu bervariasi sedikit antar-jalankan karena faktor lingkungan.
+Waktu pada tabel adalah median waktu **satu** pencarian, dalam mikrodetik (µs; 1 ms = 1.000 µs). Sumbu Y pada grafik memakai milidetik (ms), sehingga 0,010 ms pada grafik sama dengan 10 µs pada tabel. Jumlah perbandingan identik pada setiap pengulangan pengujian, sedangkan waktu berbeda antar-jalankan karena faktor lingkungan (lihat 9.3, poin 5).
 
 ### 7.1 Average Case
 
 | n | Perbandingan Linear | Perbandingan Binary | Waktu Linear (µs) | Waktu Binary (µs) | Linear ÷ Binary |
 |---:|---:|---:|---:|---:|---:|
-| 100 | 50,50 | 5,80 | 0,115 | 0,078 | 1,5× |
-| 200 | 100,50 | 6,76 | 0,205 | 0,092 | 2,2× |
-| 300 | 150,50 | 7,33 | 0,296 | 0,099 | 3,0× |
-| 500 | 250,50 | 8,00 | 0,528 | 0,126 | 4,2× |
-| 700 | 350,50 | 8,55 | 0,716 | 0,146 | 4,9× |
-| 1.000 | 500,50 | 8,99 | 1,047 | 0,164 | 6,4× |
-| 5.000 | 2.500,50 | 11,36 | 4,925 | 0,286 | 17,2× |
-| 10.000 | 5.000,50 | 12,36 | 8,800 | 0,327 | 26,9× |
-| 11.493 | 5.747,00 | 12,58 | 9,625 | 0,342 | 28,1× |
+| 100 | 50,50 | 5,80 | 0,129 | 0,078 | 1,6× |
+| 200 | 100,50 | 6,76 | 0,202 | 0,093 | 2,2× |
+| 300 | 150,50 | 7,33 | 0,299 | 0,099 | 3,0× |
+| 500 | 250,50 | 8,00 | 0,553 | 0,124 | 4,5× |
+| 700 | 350,50 | 8,55 | 0,744 | 0,149 | 5,0× |
+| 1.000 | 500,50 | 8,99 | 1,109 | 0,166 | 6,7× |
+| 5.000 | 2.500,50 | 11,36 | 5,225 | 0,280 | 18,6× |
+| 10.000 | 5.000,50 | 12,36 | 9,450 | 0,439 | 21,5× |
+| 11.493 | 5.747,00 | 12,58 | 10,250 | 0,370 | 27,7× |
 
 ![Grafik Average Case](screenshots/07_Grafik_Average_Case.png)
 
-Garis Linear Search naik hampir lurus mengikuti n, sedangkan Binary Search hampir mendatar. Pada n = 100 keduanya hampir setara (Linear 1,5× lebih lambat), tetapi pada n = 11.493 Linear Search 28,1× lebih lambat. Garis putus-putus adalah kurva teori O(n) dan O(log n) yang diskalakan ke hasil ukur pada n terbesar (bukan waktu absolut).
+Garis Linear Search naik hampir lurus mengikuti n, sedangkan Binary Search hampir mendatar. Pada n = 100 keduanya hampir setara (Linear 1,6× lebih lambat), tetapi pada n = 11.493 Linear Search 27,7× lebih lambat. Garis putus-putus adalah kurva teori O(n) dan O(log n) yang diskalakan ke hasil ukur pada n terbesar (bukan waktu absolut).
 
 ### 7.2 Worst Case
 
 | n | Perbandingan Linear | Perbandingan Binary | Waktu Linear (µs) | Waktu Binary (µs) | Linear ÷ Binary |
 |---:|---:|---:|---:|---:|---:|
-| 100 | 100,00 | 7,00 | 0,173 | 0,092 | 1,9× |
-| 200 | 200,00 | 8,00 | 0,377 | 0,104 | 3,6× |
-| 300 | 300,00 | 9,00 | 0,557 | 0,122 | 4,6× |
-| 500 | 500,00 | 9,00 | 0,836 | 0,119 | 7,0× |
-| 700 | 700,00 | 10,00 | 1,193 | 0,136 | 8,8× |
-| 1.000 | 1.000,00 | 10,00 | 1,794 | 0,135 | 13,3× |
-| 5.000 | 5.000,00 | 13,00 | 8,911 | 0,180 | 49,6× |
-| 10.000 | 10.000,00 | 14,00 | 15,576 | 0,192 | 81,0× |
-| 11.493 | 11.493,00 | 14,00 | 19,189 | 0,194 | 98,7× |
+| 100 | 100,00 | 7,00 | 0,159 | 0,098 | 1,6× |
+| 200 | 200,00 | 8,00 | 0,398 | 0,108 | 3,7× |
+| 300 | 300,00 | 9,00 | 0,552 | 0,124 | 4,5× |
+| 500 | 500,00 | 9,00 | 0,919 | 0,122 | 7,5× |
+| 700 | 700,00 | 10,00 | 1,318 | 0,137 | 9,6× |
+| 1.000 | 1.000,00 | 10,00 | 1,935 | 0,143 | 13,5× |
+| 5.000 | 5.000,00 | 13,00 | 9,717 | 0,187 | 52,1× |
+| 10.000 | 10.000,00 | 14,00 | 16,846 | 0,211 | 79,9× |
+| 11.493 | 11.493,00 | 14,00 | 18,848 | 0,214 | 88,1× |
 
 ![Grafik Worst Case](screenshots/08_Grafik_Worst_Case.png)
 
-Pada Worst Case jarak kedua algoritma paling lebar: Linear Search memeriksa seluruh data (n perbandingan), sedangkan Binary Search hanya sekitar log₂ n (14 perbandingan pada n = 11.493). Pada n = 11.493 Linear Search 98,7× lebih lambat.
+Pada Worst Case jarak kedua algoritma paling lebar: Linear Search memeriksa seluruh data (n perbandingan), sedangkan Binary Search hanya sekitar log₂ n (14 perbandingan pada n = 11.493). Pada n = 11.493 Linear Search 88,1× lebih lambat. Angka ini kemungkinan lebih optimistis bagi Binary Search karena target Worst Case yang diulang-ulang (lihat 9.3, poin 2).
 
 ### 7.3 Best Case
 
 | n | Perbandingan (Linear / Binary) | Waktu Linear (µs) | Waktu Binary (µs) |
 |---:|:---:|---:|---:|
-| 100 | 1 / 1 | 0,014 | 0,017 |
-| 200 | 1 / 1 | 0,015 | 0,021 |
-| 300 | 1 / 1 | 0,017 | 0,022 |
-| 500 | 1 / 1 | 0,017 | 0,021 |
-| 700 | 1 / 1 | 0,017 | 0,025 |
-| 1.000 | 1 / 1 | 0,018 | 0,026 |
-| 5.000 | 1 / 1 | 0,017 | 0,021 |
-| 10.000 | 1 / 1 | 0,018 | 0,022 |
+| 100 | 1 / 1 | 0,014 | 0,019 |
+| 200 | 1 / 1 | 0,016 | 0,022 |
+| 300 | 1 / 1 | 0,016 | 0,020 |
+| 500 | 1 / 1 | 0,016 | 0,020 |
+| 700 | 1 / 1 | 0,016 | 0,025 |
+| 1.000 | 1 / 1 | 0,015 | 0,027 |
+| 5.000 | 1 / 1 | 0,016 | 0,021 |
+| 10.000 | 1 / 1 | 0,016 | 0,021 |
 | 11.493 | 1 / 1 | 0,017 | 0,022 |
 
 ![Grafik Best Case](screenshots/06_Grafik_Best_Case.png)
 
-Pada Best Case kedua algoritma hanya melakukan 1 perbandingan dan waktunya konstan terhadap n: sekitar 14–18 nanodetik untuk Linear dan 17–26 nanodetik untuk Binary. Linear Search sedikit lebih cepat karena tidak ada overhead pemanggilan rekursif dan perhitungan indeks tengah.
+Pada Best Case kedua algoritma hanya melakukan 1 perbandingan dan waktunya konstan terhadap n: sekitar 14–17 nanodetik untuk Linear dan 19–27 nanodetik untuk Binary. Linear Search sedikit lebih cepat karena tidak ada overhead pemanggilan rekursif dan perhitungan indeks tengah.
 
 ### 7.4 Waktu pengurutan (Merge Sort untuk Binary Search)
 
 | n | Waktu Merge Sort (ms) | Waktu Merge Sort (µs) |
 |---:|---:|---:|
-| 100 | 0,0082 | 8,2 |
-| 200 | 0,0178 | 17,8 |
-| 300 | 0,0277 | 27,7 |
-| 500 | 0,0695 | 69,5 |
-| 700 | 0,1254 | 125,4 |
-| 1.000 | 0,2133 | 213,3 |
-| 5.000 | 1,5125 | 1.512,5 |
-| 10.000 | 3,3375 | 3.337,5 |
-| 11.493 | 3,7750 | 3.775,0 |
+| 100 | 0,0089 | 8,9 |
+| 200 | 0,0187 | 18,7 |
+| 300 | 0,0303 | 30,3 |
+| 500 | 0,0707 | 70,7 |
+| 700 | 0,1305 | 130,5 |
+| 1.000 | 0,2086 | 208,6 |
+| 5.000 | 1,6625 | 1.662,5 |
+| 10.000 | 3,5625 | 3.562,5 |
+| 11.493 | 4,3750 | 4.375,0 |
 
 Linear Search tidak memerlukan pengurutan (waktu sorting = 0).
 
@@ -334,7 +339,7 @@ Linear Search tidak memerlukan pengurutan (waktu sorting = 0).
 T(n) = T(n/2) + O(1),  T(1) = O(1)
 ```
 
-Dengan Teorema Master (a = 1, b = 2, f(n) = O(1) = Θ(n^(log₂1))) diperoleh T(n) = Θ(log n). Kedalaman rekursi maksimum ⌊log₂ n⌋ + 1 (14 pada n = 11.493), sehingga tidak ada risiko melewati batas stack.
+Dengan Teorema Master (a = 1, b = 2, f(n) = O(1) = Θ(n^(log₂1))) diperoleh T(n) = Θ(log n). Jumlah perbandingan maksimum adalah ⌊log₂ n⌋ + 1 (14 pada n = 11.493). Kedalaman rekursi paling banyak satu tingkat lebih dalam (pemanggilan terakhir yang menghentikan rekursi saat nama tidak ditemukan), sehingga tidak ada risiko melewati batas stack.
 
 **Merge Sort.**
 
@@ -360,17 +365,17 @@ Jumlah perbandingan hasil pengujian mengikuti teori dengan sangat dekat:
 
 ### 9.2 Waktu eksekusi sesuai teori
 
-- **Linear Search O(n).** Kemiringan log-log waktu terhadap n adalah 0,95 (Average) dan 0,98 (Worst), mendekati 1 yang berarti waktu tumbuh sebanding dengan n. Biaya per perbandingan relatif tetap (sekitar 2 ns). Saat n naik sekitar 115× (100 → 11.493), waktu Average naik sekitar 84×.
-- **Binary Search O(log n).** Pada Worst Case kemiringan log-log hanya 0,155, sesuai pertumbuhan log₂ n pada rentang yang sama (sekitar 0,15). Waktu naik hanya sekitar 2× (0,092 µs → 0,194 µs) saat n naik 115×.
-- **Best Case O(1).** Waktu konstan (kemiringan log-log 0,04 untuk Linear dan 0,03 untuk Binary, mendekati 0), tidak bergantung pada n.
+- **Linear Search O(n).** Kemiringan log-log waktu terhadap n adalah 0,96 (Average) dan 0,99 (Worst), mendekati 1 yang berarti waktu tumbuh sebanding dengan n. Biaya per perbandingan relatif kecil dan stabil (sekitar 1,6–2,6 ns). Saat n naik sekitar 115× (100 → 11.493), waktu Average naik sekitar 80×.
+- **Binary Search O(log n).** Pada Worst Case kemiringan log-log hanya 0,17, mendekati pertumbuhan log₂ n pada rentang yang sama (sekitar 0,14). Waktu naik hanya sekitar 2× (0,098 µs → 0,214 µs) saat n naik 115×.
+- **Best Case O(1).** Waktu konstan (kemiringan log-log 0,03 untuk Linear dan 0,01 untuk Binary, mendekati 0), tidak bergantung pada n.
 
 ### 9.3 Penyimpangan dari teori dan penjelasannya
 
-1. **Binary Search Average Case tumbuh lebih cepat dari log n.** Kemiringan waktunya 0,33, lebih besar daripada kemiringan perbandingannya (0,16). Biaya per perbandingan naik dari sekitar 13,5 ns (n = 100) menjadi sekitar 27 ns (n = 11.493). Penyebab yang paling mungkin adalah efek cache dan prediksi cabang: pada data yang lebih besar, lompatan antar-elemen lebih jauh dan sering melewati cache, serta 500 target berbeda membuat pola cabang sulit diprediksi.
-2. **Worst Case Binary tampak lebih cepat daripada Average Case** (0,194 µs berbanding 0,342 µs pada n = 11.493), padahal perbandingannya lebih banyak (14 berbanding 12,58). Penjelasan yang paling masuk akal adalah efek pengukuran: Worst Case memakai hanya sedikit target yang diulang-ulang, sehingga elemen yang diakses kemungkinan besar selalu ada di cache dan jalur pencariannya lebih mudah diprediksi CPU. Ini dugaan yang konsisten dengan data, bukan sesuatu yang dibuktikan langsung oleh pengujian. Karena itu waktu Worst dan Average **tidak bisa dibandingkan langsung** untuk Binary Search; yang valid adalah membandingkan Linear dan Binary dalam skenario yang sama.
-3. **Merge Sort sedikit di atas O(n log n) ideal.** Kemiringan waktu sorting 1,32 (n log n ideal pada rentang ini sekitar 1,14, sedangkan O(n²) akan 2). Waktu per n·log₂ n naik dari sekitar 12 ns menjadi sekitar 25 ns. Implementasi membuat larik baru pada setiap pemisahan dan penggabungan (`slice`, `concat`), sehingga ada beban alokasi memori dan garbage collection. Pertumbuhannya tetap jauh dari kuadratik: n naik 115× dan waktu naik sekitar 460×, sedangkan O(n²) akan naik sekitar 13.000×.
+1. **Binary Search Average Case tumbuh lebih cepat dari log n.** Kemiringan waktunya 0,36, lebih besar daripada kemiringan perbandingannya (0,16). Biaya per perbandingan naik dari sekitar 13,5 ns (n = 100) menjadi sekitar 29 ns (n = 11.493). Penyebab yang paling mungkin adalah efek cache dan prediksi cabang: pada data yang lebih besar, lompatan antar-elemen lebih jauh dan sering melewati cache, serta 500 target berbeda membuat pola cabang sulit diprediksi.
+2. **Worst Case Binary tampak lebih cepat daripada Average Case** (0,214 µs berbanding 0,370 µs pada n = 11.493), padahal perbandingannya lebih banyak (14 berbanding 12,58). Penjelasan yang paling masuk akal adalah efek pengukuran: Worst Case memakai hanya sedikit target yang diulang-ulang, sehingga elemen yang diakses kemungkinan besar selalu ada di cache dan jalur pencariannya lebih mudah diprediksi CPU. Ini dugaan yang konsisten dengan data, bukan sesuatu yang dibuktikan langsung oleh pengujian. Karena itu waktu Worst dan Average **tidak bisa dibandingkan langsung** untuk Binary Search; yang valid adalah membandingkan Linear dan Binary dalam skenario yang sama.
+3. **Merge Sort sedikit di atas O(n log n) ideal.** Kemiringan waktu sorting 1,33 (n log n ideal pada rentang ini sekitar 1,14, sedangkan O(n²) akan 2). Waktu per n·log₂ n naik dari sekitar 13 ns menjadi sekitar 28 ns. Implementasi membuat larik baru pada setiap pemisahan dan penggabungan (`slice`, `concat`), sehingga ada beban alokasi memori dan garbage collection. Pertumbuhannya tetap jauh dari kuadratik: n naik 115× dan waktu naik sekitar 490×, sedangkan O(n²) akan naik sekitar 13.000×.
 4. **Best Case: Linear sedikit lebih cepat.** Keduanya O(1), tetapi Binary Search memiliki overhead pemanggilan fungsi rekursif dan perhitungan indeks tengah.
-5. **Variasi antar-jalankan.** Waktu dapat berbeda sekitar 10–30% antar-jalankan karena penjadwalan CPU, optimasi JIT, dan garbage collection, sedangkan jumlah perbandingan selalu sama. Karena itu analisis berfokus pada tren dan selisih orde besar, bukan angka waktu tunggal.
+5. **Variasi antar-jalankan.** Pengujian dijalankan beberapa kali. Pada dua run yang dibandingkan (run sebelumnya dan run yang dipakai pada tabel ini), waktu pencarian berbeda sekitar −12% sampai +34% dan waktu sorting sekitar −2% sampai +16%. Rasio Linear ÷ Binary pada Average Case n = 11.493 adalah 28,1× dan 27,7×, sedangkan titik impasnya 407 dan 443 pencarian. Pada satu percobaan lain, waktu absolut bahkan sampai sekitar 2× lebih lambat (kemungkinan karena kondisi daya atau beban CPU saat itu, penyebab pastinya tidak diselidiki). Penyebab variasi secara umum adalah penjadwalan CPU, optimasi JIT, dan garbage collection, sedangkan jumlah perbandingan selalu sama. Karena itu analisis berfokus pada tren dan selisih orde besar, bukan angka waktu tunggal.
 
 ### 9.4 Biaya pengurutan dan titik impas
 
@@ -384,32 +389,32 @@ Dihitung dari Average Case (kedua algoritma memakai target yang sama):
 
 | n | Sorting (ms) | Linear per query (µs) | Binary per query (µs) | Titik impas (query) |
 |---:|---:|---:|---:|---:|
-| 100 | 0,0082 | 0,115 | 0,078 | 225 |
-| 200 | 0,0178 | 0,205 | 0,092 | 157 |
-| 300 | 0,0277 | 0,296 | 0,099 | 141 |
-| 500 | 0,0695 | 0,528 | 0,126 | 173 |
-| 700 | 0,1254 | 0,716 | 0,146 | 221 |
-| 1.000 | 0,2133 | 1,047 | 0,164 | 242 |
-| 5.000 | 1,5125 | 4,925 | 0,286 | 327 |
-| 10.000 | 3,3375 | 8,800 | 0,327 | 394 |
-| 11.493 | 3,7750 | 9,625 | 0,342 | 407 |
+| 100 | 0,0089 | 0,129 | 0,078 | 177 |
+| 200 | 0,0187 | 0,202 | 0,093 | 171 |
+| 300 | 0,0303 | 0,299 | 0,099 | 151 |
+| 500 | 0,0707 | 0,553 | 0,124 | 165 |
+| 700 | 0,1305 | 0,744 | 0,149 | 220 |
+| 1.000 | 0,2086 | 1,109 | 0,166 | 222 |
+| 5.000 | 1,6625 | 5,225 | 0,280 | 337 |
+| 10.000 | 3,5625 | 9,450 | 0,439 | 396 |
+| 11.493 | 4,3750 | 10,250 | 0,370 | 443 |
 
-- Pada ukuran data 5.000, 10.000, dan 11.493, titik impas berkisar **327–407 pencarian**. Pada n = 11.493, sorting 3,775 ms tertutup setelah sekitar 407 pencarian.
-- Titik impas meningkat bertahap seiring bertambahnya ukuran data (242 pada n = 1.000 menjadi 407 pada n = 11.493, naik sekitar 1,7×). Hal ini berkaitan dengan biaya sorting yang ikut naik, tetapi diimbangi oleh penghematan waktu per pencarian yang juga membesar. Nilainya dipengaruhi konstanta implementasi dan hasil pengukuran, sehingga tidak disimpulkan sebagai rumus pasti.
-- Pada n kecil (≤ 700) nilainya bergeser antara sekitar 140 dan 225 karena selisih waktu keduanya hanya sepersepuluh mikrodetik sehingga rentan noise; nilai pada n besar lebih dapat dipercaya.
-- Contoh: untuk 1.000 pencarian pada n = 11.493, Linear Search membutuhkan sekitar 9,6 ms, sedangkan Binary Search (sorting + pencarian) sekitar 4,1 ms.
+- Pada ukuran data 5.000, 10.000, dan 11.493, titik impas berkisar **337–443 pencarian**. Pada n = 11.493, sorting 4,375 ms tertutup setelah sekitar 443 pencarian.
+- Titik impas meningkat bertahap seiring bertambahnya ukuran data (222 pada n = 1.000 menjadi 443 pada n = 11.493, naik sekitar 2×). Hal ini berkaitan dengan biaya sorting yang ikut naik, tetapi diimbangi oleh penghematan waktu per pencarian yang juga membesar. Nilainya dipengaruhi konstanta implementasi dan hasil pengukuran, sehingga tidak disimpulkan sebagai rumus pasti.
+- Pada n kecil (≤ 700) nilainya bergeser antara sekitar 150 dan 220 (pada run sebelumnya antara 141 dan 225) karena selisih waktu keduanya hanya sepersepuluh mikrodetik sehingga rentan noise; nilai pada n besar lebih dapat dipercaya.
+- Contoh: untuk 1.000 pencarian pada n = 11.493, Linear Search membutuhkan sekitar 10,3 ms, sedangkan Binary Search (sorting + pencarian) sekitar 4,7 ms.
 
 Asumsi: hasil pengurutan dipakai ulang (data tidak berubah) dan pola pencarian mirip target yang tersebar merata.
 
 ### 9.5 Ringkasan
 
-Hasil empiris sesuai teori: Linear Search tumbuh linear (O(n)), Binary Search tumbuh logaritmik (O(log n)), dan Best Case konstan. Binary Search jauh lebih cepat per pencarian pada data besar (hingga 28× pada Average dan 99× pada Worst di n = 11.493), tetapi membutuhkan pengurutan di depan yang baru tertutup setelah sekitar 400 pencarian pada data seukuran dataset ini.
+Hasil empiris sesuai teori: Linear Search tumbuh linear (O(n)), Binary Search tumbuh logaritmik (O(log n)), dan Best Case konstan. Binary Search jauh lebih cepat per pencarian pada data besar (hingga 28× pada Average dan 88× pada Worst di n = 11.493; angka Worst kemungkinan lebih optimistis, lihat 9.3), tetapi membutuhkan pengurutan di depan yang baru tertutup setelah sekitar 440 pencarian pada data seukuran dataset ini.
 
 ---
 
 ## 10. Mini Architecture Decision Record (ADR)
 
-**Ringkasan keputusan:** Linear Search dipakai untuk pencarian sesekali. Binary Search (dengan data terurut yang disimpan dan dipakai ulang) dipakai bila jumlah pencarian melebihi titik impas, sekitar 400 pencarian untuk data seukuran dataset ini.
+**Ringkasan keputusan:** Linear Search dipakai untuk pencarian sesekali. Binary Search (dengan data terurut yang disimpan dan dipakai ulang) dipakai bila jumlah pencarian melebihi titik impas, sekitar 440 pencarian untuk data seukuran dataset ini.
 
 Dokumen lengkap: [`ADR.md`](ADR.md)
 
@@ -419,7 +424,7 @@ Dokumen lengkap: [`ADR.md`](ADR.md)
 
 GameSearch membandingkan Linear Search (iteratif) dan Binary Search (rekursif) pada 11.493 judul game dalam tiga skenario dan sembilan ukuran data. Hasil pengujian sesuai teori: jumlah perbandingan Linear Search mengikuti (n+1)/2 pada Average Case dan n pada Worst Case, sedangkan Binary Search mengikuti kurang lebih log₂ n.
 
-Pada data terbesar, Binary Search 28× lebih cepat pada Average Case dan 99× pada Worst Case, tetapi membutuhkan Merge Sort sebesar 3,8 ms di depan. Biaya itu tertutup setelah sekitar 400 pencarian. Untuk dashboard publisher dengan pencarian berulang pada daftar game yang jarang berubah, Binary Search dengan hasil pengurutan yang disimpan adalah pilihan yang lebih efisien. Untuk pencarian sesekali, Linear Search sudah cukup dan lebih sederhana.
+Pada data terbesar, Binary Search 28× lebih cepat pada Average Case dan 88× pada Worst Case (angka Worst kemungkinan lebih optimistis, lihat 9.3), tetapi membutuhkan Merge Sort sebesar 4,4 ms di depan. Biaya itu tertutup setelah sekitar 440 pencarian. Untuk dashboard publisher dengan pencarian berulang pada daftar game yang jarang berubah, Binary Search dengan hasil pengurutan yang disimpan adalah pilihan yang lebih efisien. Untuk pencarian sesekali, Linear Search sudah cukup dan lebih sederhana.
 
 ---
 
