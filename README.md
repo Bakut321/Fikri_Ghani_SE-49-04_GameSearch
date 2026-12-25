@@ -166,49 +166,49 @@ Saat halaman terbuka, status di bagian atas menampilkan jumlah data dan hasil uj
 
 **Tampilan utama**
 
-![Tampilan utama](screenshots/Tampilan_Utama.png)
+![Tampilan utama](screenshots/01_Tampilan_Utama.png)
 
 Halaman memuat header dengan status dataset, bagian pencarian, bagian benchmark, grafik, dan tabel kompleksitas teoretis. Status di header menampilkan 16.598 baris, 11.493 nama unik, dan hasil uji kebenaran.
 
 **Pencarian dengan Linear Search**
 
-![Linear Search](screenshots/Linear_Search.png)
+![Linear Search](screenshots/02_Linear_Search.png)
 
 Pencarian "Wii Sports" pada 1.000 data dengan Linear Search. Game berada di indeks pertama sehingga ditemukan dengan 1 perbandingan, dan sorting time bernilai 0 karena Linear Search tidak memerlukan pengurutan.
 
 **Pencarian dengan Binary Search**
 
-![Binary Search](screenshots/Binary_Search.png)
+![Binary Search](screenshots/03_Binary_Search.png)
 
 Pencarian yang sama dengan Binary Search. Game ditemukan dengan 6 perbandingan setelah data diurutkan menurut nama. Sorting time ditampilkan terpisah dari searching time, dan Total Time adalah jumlah keduanya pada pencarian pertama. Pada pencarian berikutnya untuk data yang sama, data terurut diambil dari cache sehingga sorting tidak dihitung lagi.
 
 **Pencarian tidak ditemukan**
 
-![Tidak ditemukan](screenshots/Tidak_Ditemukan.png)
+![Tidak ditemukan](screenshots/04_Tidak_Ditemukan.png)
 
 Nama yang tidak ada di dataset menghasilkan status "Tidak ditemukan". Linear Search memeriksa seluruh data (n perbandingan), sedangkan Binary Search berhenti setelah sekitar log₂ n perbandingan.
 
 **Tabel hasil benchmark**
 
-![Benchmark](screenshots/Tabel_Benchmark.png)
+![Benchmark](screenshots/05_Tabel_Benchmark.png)
 
 Tabel memuat 54 hasil (9 ukuran data × 3 skenario × 2 algoritma) dengan kolom jumlah perbandingan, waktu sorting, waktu searching, total, dan titik impas (hanya pada baris Binary Search skenario Average Case).
 
 **Grafik Best Case**
 
-![Grafik Best Case](screenshots/Grafik_Best_Case.png)
+![Grafik Best Case](screenshots/06_Grafik_Best_Case.png)
 
 Grafik waktu pencarian pada Best Case. Kedua algoritma hanya memerlukan 1 perbandingan di semua ukuran data, sehingga kompleksitasnya O(1) dan waktunya sangat kecil.
 
 **Grafik Average Case**
 
-![Grafik Average Case](screenshots/Grafik_Average_Case.png)
+![Grafik Average Case](screenshots/07_Grafik_Average_Case.png)
 
 Grafik waktu pencarian pada Average Case. Waktu Linear Search meningkat seiring bertambahnya ukuran data sesuai O(n), sedangkan Binary Search hanya naik sedikit sesuai O(log n). Garis putus-putus menunjukkan bentuk pertumbuhan menurut teori.
 
 **Grafik Worst Case**
 
-![Grafik Worst Case](screenshots/Grafik_Worst_Case.png)
+![Grafik Worst Case](screenshots/08_Grafik_Worst_Case.png)
 
 Grafik waktu pencarian pada Worst Case. Linear Search memeriksa seluruh data sehingga waktunya paling besar, sedangkan Binary Search tetap rendah karena ruang pencarian dibagi dua pada setiap langkah.
 ---
@@ -258,7 +258,7 @@ Waktu pada tabel adalah median waktu **satu** pencarian, dalam mikrodetik (µs; 
 | 10.000 | 5.000,50 | 12,36 | 8,800 | 0,327 | 26,9× |
 | 11.493 | 5.747,00 | 12,58 | 9,625 | 0,342 | 28,1× |
 
-![Grafik Average Case](screenshots/07-grafik-average.png)
+![Grafik Average Case](screenshots/07_Grafik_Average_Case.png)
 
 Garis Linear Search naik hampir lurus mengikuti n, sedangkan Binary Search hampir mendatar. Pada n = 100 keduanya hampir setara (Linear 1,5× lebih lambat), tetapi pada n = 11.493 Linear Search 28,1× lebih lambat. Garis putus-putus adalah kurva teori O(n) dan O(log n) yang diskalakan ke hasil ukur pada n terbesar (bukan waktu absolut).
 
@@ -276,7 +276,7 @@ Garis Linear Search naik hampir lurus mengikuti n, sedangkan Binary Search hampi
 | 10.000 | 10.000,00 | 14,00 | 15,576 | 0,192 | 81,0× |
 | 11.493 | 11.493,00 | 14,00 | 19,189 | 0,194 | 98,7× |
 
-![Grafik Worst Case](screenshots/08-grafik-worst.png)
+![Grafik Worst Case](screenshots/08_Grafik_Worst_Case.png)
 
 Pada Worst Case jarak kedua algoritma paling lebar: Linear Search memeriksa seluruh data (n perbandingan), sedangkan Binary Search hanya sekitar log₂ n (14 perbandingan pada n = 11.493). Pada n = 11.493 Linear Search 98,7× lebih lambat.
 
@@ -294,7 +294,7 @@ Pada Worst Case jarak kedua algoritma paling lebar: Linear Search memeriksa selu
 | 10.000 | 1 / 1 | 0,018 | 0,022 |
 | 11.493 | 1 / 1 | 0,017 | 0,022 |
 
-![Grafik Best Case](screenshots/06-grafik-best.png)
+![Grafik Best Case](screenshots/06_Grafik_Best_Case.png)
 
 Pada Best Case kedua algoritma hanya melakukan 1 perbandingan dan waktunya konstan terhadap n: sekitar 14–18 nanodetik untuk Linear dan 17–26 nanodetik untuk Binary. Linear Search sedikit lebih cepat karena tidak ada overhead pemanggilan rekursif dan perhitungan indeks tengah.
 
